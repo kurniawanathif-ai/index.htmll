@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PustakaVerse Pro — Perpustakaan Digital Lengkap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.8); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2.5 font-bold text-lg sm:text-xl tracking-tight shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </span>
+        <span>Pustaka<span class="text-brand-600 dark:text-indigo-400">Verse</span><span class="hidden sm:inline text-xs ml-1.5 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">PRO</span></span>
+      </a>
+
+      <!-- Navigasi Utama -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+        <button data-tab="catalog" class="nav-btn px-3.5 py-2 rounded-lg bg-brand-50 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300">Katalog</button>
+        <button data-tab="loans" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          Pinjaman &amp; Denda
+          <span id="activeLoanBadge" class="px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">0</span>
+        </button>
+        <button data-tab="favorites" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          Favorit
+          <span id="favBadge" class="px-1.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">0</span>
+        </button>
+        <button data-tab="analytics" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Analitik</button>
+        <button data-tab="admin" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Kelola Koleksi</button>
+      </nav>
+
+      <!-- Aksi Kanan -->
+      <div class="flex items-center gap-2">
+        <select id="activeMemberSelect" title="Profil Anggota Aktif" class="hidden sm:block px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+          <option value="Rizky Pratama (NIM 240101)">Rizky Pratama</option>
+          <option value="Aulia Rahma (NIM 240102)">Aulia Rahma</option>
+          <option value="Fajar Nugroho (NIM 240103)">Fajar Nugroho</option>
+        </select>
+        <button id="openAddBookBtn" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
+          <span>+ Tambah Buku</span>
+        </button>
+        <button id="themeToggle" aria-label="Ganti Tema" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Tab Bar -->
+    <div class="flex lg:hidden border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 gap-1 overflow-x-auto text-xs font-medium bg-white dark:bg-slate-900">
+      <button data-tab="catalog" class="nav-btn shrink-0 px-3 py-1.5 rounded-md bg-brand-50 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300">Katalog</button>
+      <button data-tab="loans" class="nav-btn shrink-0 px-3 py-1.5 rounded-md text-slate-600 dark:text-slate-300">Pinjaman</button>
+      <button data-tab="favorites" class="nav-btn shrink-0 px-3 py-1.5 rounded-md text-slate-600 dark:text-slate-300">Favorit</button>
+      <button data-tab="analytics" class="nav-btn shrink-0 px-3 py-1.5 rounded-md text-slate-600 dark:text-slate-300">Analitik</button>
+      <button data-tab="admin" class="nav-btn shrink-0 px-3 py-1.5 rounded-md text-slate-600 dark:text-slate-300">Kelola</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-brand-600 via-indigo-600 to-purple-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12">
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-medium tracking-wide mb-3">
+          Sistem Perpustakaan Digital • E-Reader, Rating, Sirkulasi &amp; Analitik
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          Jelajahi koleksi, baca preview bab, dan kelola sirkulasi buku digital.
+        </h1>
+        <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+          Dilengkapi fitur peminjaman &amp; perpanjangan, kalkulator denda otomatis, ulasan buku, progres baca, dan ekspor data JSON/CSV.
+        </p>
+      </div>
+
+      <!-- Statistik Ringkas -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-7">
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
+          <div class="text-xs text-indigo-100">Judul Buku</div>
+          <div id="statTotalBooks" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
+          <div class="text-xs text-indigo-100">Total Eksemplar</div>
+          <div id="statTotalCopies" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
+          <div class="text-xs text-indigo-100">Sedang Dipinjam</div>
+          <div id="statBorrowed" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
+          <div class="text-xs text-indigo-100">Total Denda (Rp)</div>
+          <div id="statFines" class="text-xl sm:text-2xl font-bold mt-1">Rp 0</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
+          <div class="text-xs text-indigo-100">Koleksi Favorit</div>
+          <div id="statFavorites" class="text-2xl font-bold mt-1">0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- TAB 1: KATALOG -->
+    <section id="tab-catalog" class="tab-panel space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input id="searchInput" type="text" placeholder="Cari judul, penulis, ISBN, atau topik..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="availabilityFilter" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="all">Semua Status</option>
+              <option value="available">Tersedia</option>
+              <option value="borrowed">Habis Dipinjam</option>
+            </select>
+            <select id="sortSelect" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="title-asc">Judul (A–Z)</option>
+              <option value="rating-desc">Rating Tertinggi</option>
+              <option value="year-desc">Tahun Terbaru</option>
+              <option value="year-asc">Tahun Terlama</option>
+            </select>
+          </div>
+        </div>
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <div id="emptyCatalog" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+        <p class="text-lg font-semibold">Buku tidak ditemukan</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Coba ubah kata kunci pencarian atau filter kategori.</p>
+        <button id="resetFilterBtn" class="mt-4 px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700">Reset Filter</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: PINJAMAN, PERPANJANGAN, DENDA & RIWAYAT -->
+    <section id="tab-loans" class="tab-panel hidden space-y-8">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold">Pinjaman Aktif</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tarif denda keterlambatan: Rp 2.000 / hari setelah tanggal jatuh tempo. Maksimal perpanjangan +7 hari (1x).</p>
+          </div>
+        </div>
+        <div id="activeLoansContainer" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-bold">Riwayat Transaksi Peminjaman</h2>
+          <button id="exportCsvBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium self-start sm:self-auto">
+            Download Laporan CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 pr-4">Judul Buku</th>
+                <th class="py-2.5 px-4">Peminjam</th>
+                <th class="py-2.5 px-4">Pinjam</th>
+                <th class="py-2.5 px-4">Jatuh Tempo</th>
+                <th class="py-2.5 px-4">Denda</th>
+                <th class="py-2.5 pl-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="loanHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FAVORIT -->
+    <section id="tab-favorites" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold">Koleksi Favorit Anda</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Daftar buku yang ditandai beserta progres baca e-book Anda.</p>
+      </div>
+      <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- TAB 4: ANALITIK KOLEKSI -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-lg font-bold mb-1">Distribusi Buku per Kategori</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Proporsi judul buku berdasarkan kategori topik.</p>
+          <div id="categoryBars" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <h2 class="text-lg font-bold mb-1">Buku dengan Rating Tertinggi</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Berdasarkan ulasan pembaca di perpustakaan.</p>
+          <div id="topRatedList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KELOLA KOLEKSI (ADMIN / PUSTAKAWAN) -->
+    <section id="tab-admin" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold">Manajemen Koleksi &amp; Backup Data</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Edit metadata &amp; stok buku, hapus koleksi, atau ekspor/impor file JSON.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportJsonBtn" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium">Export JSON</button>
+            <label class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium cursor-pointer">
+              Import JSON
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="resetDemoBtn" class="px-3.5 py-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950 dark:text-rose-300 text-sm font-medium">Reset Data Awal</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 pr-4">Judul</th>
+                <th class="py-2.5 px-4">Penulis</th>
+                <th class="py-2.5 px-4">Kategori</th>
+                <th class="py-2.5 px-4">Stok</th>
+                <th class="py-2.5 pl-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminBooksBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
+      <p><strong>PustakaVerse Pro</strong> — Aplikasi Perpustakaan Digital (Tugas Akhir Semester 3)</p>
+      <p>HTML5 • Tailwind CSS • Vanilla JS • GitHub Pages Ready</p>
+    </div>
+  </footer>
+
+  <!-- MODAL DETAIL, E-READER, PINJAM & ULASAN -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+        <div class="flex items-center gap-2">
+          <span id="modalCategoryBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300">Kategori</span>
+          <span id="modalRatingBadge" class="text-xs font-semibold text-amber-500">★ 0.0</span>
+        </div>
+        <button id="closeBookModal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div id="modalBody" class="p-6 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT BUKU -->
+  <div id="bookFormModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="bookFormTitle" class="font-bold text-lg">Tambah Koleksi Buku Baru</h3>
+        <button id="closeBookFormModal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <form id="bookForm" class="p-6 space-y-4 text-sm">
+        <input type="hidden" name="editId" />
+        <div>
+          <label class="block font-medium mb-1">Judul Buku *</label>
+          <input name="title" required type="text" placeholder="Contoh: Pemrograman Web Modern" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-medium mb-1">Penulis *</label>
+            <input name="author" required type="text" placeholder="Nama Penulis" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Kategori *</label>
+            <select name="category" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="Teknologi">Teknologi</option>
+              <option value="Sains">Sains</option>
+              <option value="Sastra">Sastra</option>
+              <option value="Sejarah">Sejarah</option>
+              <option value="Bisnis">Bisnis</option>
+              <option value="Desain">Desain</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Tahun</label>
+            <input name="year" type="number" value="2025" min="1900" max="2026" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Halaman</label>
+            <input name="pages" type="number" value="240" min="10" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Jumlah Stok</label>
+            <input name="totalCopies" type="number" value="3" min="1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">ISBN</label>
+          <input name="isbn" type="text" placeholder="978-602-XXXX-XX-X" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Sinopsis Singkat *</label>
+          <textarea name="synopsis" required rows="2" placeholder="Ringkasan isi buku..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Cuplikan Preview Bab (Opsional)</label>
+          <textarea name="previewText" rows="3" placeholder="Teks cuplikan bab awal untuk fitur E-Reader..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelBookForm" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-medium">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'pustakaverse_pro_state_v1';
+    const THEME_KEY = 'pustakaverse_pro_theme_v1';
+    const FINE_PER_DAY = 2000;
+    const CATEGORIES = ['Semua', 'Teknologi', 'Sains', 'Sastra', 'Sejarah', 'Bisnis', 'Desain'];
+
+    const DEFAULT_BOOKS = [
+      {
+        id: 'bk-1',
+        title: 'Struktur Data & Algoritma Praktis',
+        author: 'Raka Pratama, M.Kom.',
+        category: 'Teknologi',
+        year: 2024,
+        pages: 342,
+        isbn: '978-623-101-112-4',
+        totalCopies: 4,
+        availableCopies: 3,
+        coverGradient: 'from-blue-600 to-cyan-500',
+        synopsis: 'Membahas array, linked list, stack, queue, tree, graph, kompleksitas waktu, serta strategi pemecahan masalah algoritmik.',
+        previewText: 'Bab 1 — Pengantar Kompleksitas Algoritma\n\nDalam merancang perangkat lunak yang andal, memilih struktur data yang tepat sering kali lebih menentukan performa dibandingkan sekadar optimasi baris kode. Analisis Big-O membantu kita mengukur pertumbuhan waktu eksekusi dan penggunaan memori saat ukuran input bertambah besar.'
+      },
+      {
+        id: 'bk-2',
+        title: 'Dasar-Dasar Rekayasa Perangkat Lunak',
+        author: 'Dr. Nadia Kusuma',
+        category: 'Teknologi',
+        year: 2023,
+        pages: 298,
+        isbn: '978-623-101-209-1',
+        totalCopies: 3,
+        availableCopies: 3,
+        coverGradient: 'from-indigo-600 to-violet-600',
+        synopsis: 'Panduan siklus hidup pengembangan perangkat lunak, analisis kebutuhan, arsitektur sistem, pengujian, dan praktik agile.',
+        previewText: 'Bab 1 — Siklus Hidup Pengembangan Sistem\n\nPerangkat lunak yang sukses bermula dari pemahaman masalah pengguna yang jernih. Dokumentasi kebutuhan yang terukur, desain modular, serta pengujian berkelanjutan mencegah pembengkakan biaya perbaikan pada tahap produksi.'
+      },
+      {
+        id: 'bk-3',
+        title: 'Fisika Modern & Kosmologi',
+        author: 'Prof. Hendra Wijaya',
+        category: 'Sains',
+        year: 2022,
+        pages: 410,
+        isbn: '978-623-204-551-8',
+        totalCopies: 2,
+        availableCopies: 1,
+        coverGradient: 'from-emerald-600 to-teal-500',
+        synopsis: 'Menjelaskan relativitas khusus dan umum, mekanika kuantum dasar, radiasi benda hitam, hingga evolusi alam semesta.',
+        previewText: 'Bab 1 — Ruang, Waktu, dan Relativitas\n\nPostulat relativitas khusus mengubah cara pandang fisika klasik terhadap ruang dan waktu. Kecepatan cahaya di ruang hampa bersifat konstan bagi semua pengamat inersial, memunculkan fenomena dilatasi waktu dan kontraksi panjang.'
+      },
+      {
+        id: 'bk-4',
+        title: 'Seni Tipografi & Desain Antarmuka',
+        author: 'Salsa Maharani',
+        category: 'Desain',
+        year: 2024,
+        pages: 216,
+        isbn: '978-623-309-882-0',
+        totalCopies: 3,
+        availableCopies: 3,
+        coverGradient: 'from-rose-500 to-orange-500',
+        synopsis: 'Prinsip hierarki visual, skala tipografi, sistem grid responsif, kontras aksesibilitas, dan komponen UI modern.',
+        previewText: 'Bab 1 — Anatomi & Keterbacaan Huruf\n\nKeterbacaan (legibility) dan kenyamanan baca (readability) adalah fondasi antarmuka digital. Kombinasi line-height yang cukup, panjang baris ideal (50–75 karakter), serta kontras warna yang memadai mengurangi kelelahan mata pembaca.'
+      },
+      {
+        id: 'bk-5',
+        title: 'Jejak Maritim Nusantara',
+        author: 'Bima Santoso',
+        category: 'Sejarah',
+        year: 2021,
+        pages: 276,
+        isbn: '978-623-412-004-9',
+        totalCopies: 2,
+        availableCopies: 2,
+        coverGradient: 'from-amber-600 to-yellow-500',
+        synopsis: 'Menelusuri jalur niaga rempah, teknologi perkapalan tradisional, navigasi musim, dan diplomasi maritim Nusantara.',
+        previewText: 'Bab 1 — Laut sebagai Penghubung Peradaban\n\nBagi masyarakat kepulauan, laut bukan pemisah melainkan jalur utama pertukaran komoditas, teknologi, dan gagasan. Angin muson mengatur ritme pelayaran lintas selat dan samudra selama berabad-abad.'
+      },
+      {
+        id: 'bk-6',
+        title: 'Manajemen Produk Digital',
+        author: 'Dimas Ardiansyah',
+        category: 'Bisnis',
+        year: 2025,
+        pages: 254,
+        isbn: '978-623-510-773-2',
+        totalCopies: 3,
+        availableCopies: 2,
+        coverGradient: 'from-purple-600 to-pink-500',
+        synopsis: 'Riset pengguna, penentuan prioritas fitur, metrik retensi, eksperimen produk, dan strategi peluncuran.',
+        previewText: 'Bab 1 — Menemukan Masalah yang Layak Dipecahkan\n\nProduk digital terbaik lahir dari empati mendalam terhadap kendala nyata pengguna. Validasi hipotesis lebih murah dilakukan sejak tahap prototipe sebelum investasi rekayasa skala besar.'
+      }
+    ];
+
+    function createInitialState() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const overdueDueStr = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+      const pastBorrowStr = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
+
+      return {
+        activeMember: 'Rizky Pratama (NIM 240101)',
+        books: structuredClone(DEFAULT_BOOKS),
+        loans: [
+          {
+            id: 'ln-1',
+            bookId: 'bk-1',
+            bookTitle: 'Struktur Data & Algoritma Praktis',
+            borrower: 'Rizky Pratama (NIM 240101)',
+            borrowDate: pastBorrowStr,
+            dueDate: overdueDueStr,
+            returnedDate: null,
+            renewedCount: 0,
+            fine: 0,
+            status: 'Dipinjam'
+          },
+          {
+            id: 'ln-2',
+            bookId: 'bk-3',
+            bookTitle: 'Fisika Modern & Kosmologi',
+            borrower: 'Aulia Rahma (NIM 240102)',
+            borrowDate: todayStr,
+            dueDate: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+            returnedDate: null,
+            renewedCount: 0,
+            fine: 0,
+            status: 'Dipinjam'
+          }
+        ],
+        favorites: ['bk-1', 'bk-4'],
+        readingProgress: { 'bk-1': 35, 'bk-4': 20 },
+        reviews: {
+          'bk-1': [
+            { id: 'rv-1', author: 'Aulia Rahma', rating: 5, comment: 'Penjelasan kompleksitas algoritma sangat mudah dipahami untuk mata kuliah semester 3.', date: '2026-11-12' }
+          ],
+          'bk-4': [
+            { id: 'rv-2', author: 'Fajar Nugroho', rating: 5, comment: 'Sangat membantu saat mendesain antarmuka web dan mobile.', date: '2026-11-20' }
+          ]
+        },
+        filters: {
+          search: '',
+          category: 'Semua',
+          availability: 'all',
+          sort: 'title-asc'
+        }
+      };
+    }
+
+    let state = loadState();
+    let readerFontSize = 15;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          readingProgress: { ...base.readingProgress, ...(parsed.readingProgress || {}) },
+          reviews: { ...base.reviews, ...(parsed.reviews || {}) },
+          filters: { ...base.filters, ...(parsed.filters || {}) }
+        };
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function calcOverdueDays(dueDateStr, refDateStr = new Date().toISOString().slice(0, 10)) {
+      const due = new Date(dueDateStr + 'T00:00:00');
+      const ref = new Date(refDateStr + 'T00:00:00');
+      const diff = Math.floor((ref - due) / 86400000);
+      return diff > 0 ? diff : 0;
+    }
+
+    function calcFine(loan) {
+      if (loan.status === 'Dikembalikan') return Number(loan.fine || 0);
+      const daysLate = calcOverdueDays(loan.dueDate);
+      return daysLate * FINE_PER_DAY;
+    }
+
+    function getAverageRating(bookId) {
+      const list = state.reviews[bookId] || [];
+      if (!list.length) return null;
+      const sum = list.reduce((a, r) => a + Number(r.rating || 0), 0);
+      return (sum / list.length).toFixed(1);
+    }
+
+    // Tema
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      });
+    }
+
+    // Tab
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-brand-50', active);
+        btn.classList.toggle('text-brand-700', active);
+        btn.classList.toggle('dark:bg-indigo-950', active);
+        btn.classList.toggle('dark:text-indigo-300', active);
+      });
+      renderAll();
+    }
+
+    // Statistik
+    function renderStats() {
+      const totalBooks = state.books.length;
+      const totalCopies = state.books.reduce((s, b) => s + Number(b.totalCopies || 0), 0);
+      const activeLoans = state.loans.filter(l => l.status === 'Dipinjam').length;
+      const totalFines = state.loans.reduce((s, l) => s + calcFine(l), 0);
+      const favs = state.favorites.length;
+
+      document.getElementById('statTotalBooks').textContent = totalBooks;
+      document.getElementById('statTotalCopies').textContent = totalCopies;
+      document.getElementById('statBorrowed').textContent = activeLoans;
+      document.getElementById('statFines').textContent = formatRupiah(totalFines);
+      document.getElementById('statFavorites').textContent = favs;
+      document.getElementById('activeLoanBadge').textContent = activeLoans;
+      document.getElementById('favBadge').textContent = favs;
+    }
+
+    // Kategori
+    function renderCategoryChips() {
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = state.filters.category === cat;
+        return `<button data-cat="${cat}" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${
+          active
+            ? 'bg-brand-600 text-white'
+            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+        }">${cat}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filters.category = btn.dataset.cat;
+          saveState();
+          renderCatalog();
+        });
+      });
+    }
+
+    function getFilteredBooks() {
+      const q = state.filters.search.trim().toLowerCase();
+      const list = state.books.filter(b => {
+        const matchCat = state.filters.category === 'Semua' || b.category === state.filters.category;
+        const matchQ = !q ||
+          b.title.toLowerCase().includes(q) ||
+          b.author.toLowerCase().includes(q) ||
+          (b.isbn && b.isbn.toLowerCase().includes(q)) ||
+          b.synopsis.toLowerCase().includes(q);
+        const matchAvail = state.filters.availability === 'all' ||
+          (state.filters.availability === 'available' && b.availableCopies > 0) ||
+          (state.filters.availability === 'borrowed' && b.availableCopies === 0);
+        return matchCat && matchQ && matchAvail;
+      });
+
+      list.sort((a, b) => {
+        switch (state.filters.sort) {
+          case 'rating-desc':
+            return Number(getAverageRating(b.id) || 0) - Number(getAverageRating(a.id) || 0);
+          case 'year-desc':
+            return (b.year || 0) - (a.year || 0);
+          case 'year-asc':
+            return (a.year || 0) - (b.year || 0);
+          default:
+            return a.title.localeCompare(b.title, 'id');
+        }
+      });
+
+      return list;
+    }
+
+    function bookCardTemplate(book) {
+      const isFav = state.favorites.includes(book.id);
+      const isAvail = book.availableCopies > 0;
+      const avg = getAverageRating(book.id);
+      const revCount = (state.reviews[book.id] || []).length;
+      const progress = state.readingProgress[book.id] || 0;
+      const grad = book.coverGradient || 'from-brand-600 to-purple-600';
+
+      return `
+        <article class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+          <div class="h-36 bg-gradient-to-br ${grad} p-4 flex flex-col justify-between text-white">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-black/25 backdrop-blur-xs text-xs font-medium">${escapeHtml(book.category)}</span>
+              <button data-fav-id="${book.id}" title="Favorit" class="fav-btn w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+                ${isFav ? '❤️' : '🤍'}
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-xs text-white/95 font-medium">
+              <span>${avg ? `★ ${avg} (${revCount})` : 'Belum ada rating'}</span>
+              <span>${book.year || '-'} • ${book.pages || '-'} hlm</span>
+            </div>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base leading-snug line-clamp-2 group-hover:text-brand-600 dark:group-hover:text-indigo-400 transition">${escapeHtml(book.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(book.author)}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 line-clamp-2">${escapeHtml(book.synopsis)}</p>
+
+              ${progress > 0 ? `
+                <div class="mt-3">
+                  <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    <span>Progres Baca</span>
+                    <span>${progress}%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-brand-600 rounded-full" style="width:${progress}%"></div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${
+                isAvail
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+              }">
+                ${isAvail ? `Tersedia (${book.availableCopies}/${book.totalCopies})` : 'Habis Dipinjam'}
+              </span>
+              <button data-detail-id="${book.id}" class="detail-btn px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-brand-600 text-white dark:bg-slate-800 dark:hover:bg-brand-600 text-xs font-medium transition">
+                Detail &amp; Baca
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      renderCategoryChips();
+      const books = getFilteredBooks();
+      const grid = document.getElementById('booksGrid');
+      const empty = document.getElementById('emptyCatalog');
+
+      if (!books.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = books.map(bookCardTemplate).join('');
+      bindCardEvents(grid);
+    }
+
+    function bindCardEvents(container) {
+      container.querySelectorAll('.detail-btn').forEach(btn => {
+        btn.addEventListener('click', () => openBookModal(btn.dataset.detailId));
+      });
+      container.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.favId);
+        });
+      });
+    }
+
+    function toggleFavorite(bookId) {
+      const i = state.favorites.indexOf(bookId);
+      if (i >= 0) {
+        state.favorites.splice(i, 1);
+        showToast('Dihapus dari favorit');
+      } else {
+        state.favorites.push(bookId);
+        showToast('Ditambahkan ke favorit');
+      }
+      saveState();
+      renderAll();
+    }
+
+    // Modal Detail, E-Reader, Pinjam & Ulasan
+    function openBookModal(bookId) {
+      const book = state.books.find(b => b.id === bookId);
+      if (!book) return;
+
+      const avg = getAverageRating(book.id);
+      const reviews = state.reviews[book.id] || [];
+      const progress = state.readingProgress[book.id] || 0;
+      const canBorrow = book.availableCopies > 0;
+      const preview = book.previewText || `Cuplikan isi buku "${book.title}" karya ${book.author}. Silakan pinjam buku atau lanjutkan membaca untuk melihat materi lengkap pada koleksi perpustakaan.`;
+
+      document.getElementById('modalCategoryBadge').textContent = book.category;
+      document.getElementById('modalRatingBadge').textContent = avg ? `★ ${avg} (${reviews.length} ulasan)` : '★ Belum ada rating';
+
+      document.getElementById('modalBody').innerHTML = `
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(book.title)}</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Penulis: <strong>${escapeHtml(book.author)}</strong> • Terbit ${book.year || '-'}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl text-xs">
+          <div>
+            <div class="text-slate-500 dark:text-slate-400">Halaman</div>
+            <div class="font-bold text-sm mt-0.5">${book.pages || '-'}</div>
+          </div>
+          <div>
+            <div class="text-slate-500 dark:text-slate-400">Stok Tersedia</div>
+            <div class="font-bold text-sm mt-0.5">${book.availableCopies} / ${book.totalCopies}</div>
+          </div>
+          <div>
+            <div class="text-slate-500 dark:text-slate-400">ISBN</div>
+            <div class="font-bold text-sm mt-0.5 truncate">${escapeHtml(book.isbn || '-')}</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Sinopsis</h4>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">${escapeHtml(book.synopsis)}</p>
+        </div>
+
+        <!-- E-Reader Preview & Progress -->
+        <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/60 dark:bg-slate-800/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-sm">📖 Preview Bab (E-Reader)</h4>
+            <div class="flex items-center gap-1.5">
+              <button id="fontDecBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold">A-</button>
+              <button id="fontIncBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold">A+</button>
+              <button id="markReadBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-semibold">
+                Tandai +25% Baca (${progress}%)
+              </button>
+            </div>
+          </div>
+          <div id="readerContent" style="font-size:${readerFontSize}px" class="whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-200 max-h-48 overflow-y-auto p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">${escapeHtml(preview)}</div>
+        </div>
+
+        <!-- Form Peminjaman -->
+        ${canBorrow ? `
+          <form id="borrowForm" class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+            <h4 class="font-bold text-sm">Pinjam Buku Ini</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium mb-1">Nama Peminjam *</label>
+                <input name="borrower" required type="text" value="${escapeHtml(state.activeMember)}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Durasi Pinjam</label>
+                <select name="days" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="7">7 Hari</option>
+                  <option value="14">14 Hari</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">
+              Konfirmasi Peminjaman
+            </button>
+          </form>
+        ` : `
+          <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-sm font-medium">
+            Semua eksemplar buku ini sedang dipinjam.
+          </div>
+        `}
+
+        <!-- Ulasan & Rating -->
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-4">
+          <h4 class="font-bold text-sm">Ulasan Pembaca (${reviews.length})</h4>
+          <form id="reviewForm" class="space-y-2.5 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input name="reviewer" required type="text" value="${escapeHtml(state.activeMember.split(' (')[0])}" placeholder="Nama Anda" class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <select name="rating" class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★☆ (4)</option>
+                <option value="3">★★★☆☆ (3)</option>
+                <option value="2">★★☆☆☆ (2)</option>
+                <option value="1">★☆☆☆☆ (1)</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <input name="comment" required type="text" placeholder="Tulis ulasan singkat Anda tentang buku ini..." class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-brand-600 text-white dark:bg-slate-700 text-xs font-medium">Kirim</button>
+            </div>
+          </form>
+
+          <div class="space-y-2.5">
+            ${reviews.length ? reviews.map(r => `
+              <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">${escapeHtml(r.author)}</span>
+                  <span class="text-amber-500">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} • <span class="text-slate-400">${r.date}</span></span>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300">${escapeHtml(r.comment)}</p>
+              </div>
+            `).join('') : `<p class="text-xs text-slate-400">Belum ada ulasan. Jadilah yang pertama mengulas buku ini.</p>`}
+          </div>
+        </div>
+      `;
+
+      // Reader events
+      document.getElementById('fontIncBtn').addEventListener('click', () => {
+        readerFontSize = Math.min(22, readerFontSize + 2);
+        document.getElementById('readerContent').style.fontSize = readerFontSize + 'px';
+      });
+      document.getElementById('fontDecBtn').addEventListener('click', () => {
+        readerFontSize = Math.max(12, readerFontSize - 2);
+        document.getElementById('readerContent').style.fontSize = readerFontSize + 'px';
+      });
+      document.getElementById('markReadBtn').addEventListener('click', () => {
+        const next = Math.min(100, (state.readingProgress[book.id] || 0) + 25);
+        state.readingProgress[book.id] = next;
+        saveState();
+        renderAll();
+        openBookModal(book.id);
+        showToast(`Progres baca diperbarui menjadi ${next}%`);
+      });
+
+      // Borrow event
+      const borrowForm = document.getElementById('borrowForm');
+      if (borrowForm) {
+        borrowForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(borrowForm);
+          borrowBook(book.id, fd.get('borrower').toString().trim(), Number(fd.get('days')));
+          closeModal('bookModal');
+        });
+      }
+
+      // Review event
+      document.getElementById('reviewForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        if (!state.reviews[book.id]) state.reviews[book.id] = [];
+        state.reviews[book.id].unshift({
+          id: 'rv-' + Date.now(),
+          author: fd.get('reviewer').toString().trim(),
+          rating: Number(fd.get('rating')),
+          comment: fd.get('comment').toString().trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        renderAll();
+        openBookModal(book.id);
+        showToast('Ulasan berhasil ditambahkan!');
+      });
+
+      openModal('bookModal');
+    }
+
+    // Sirkulasi: Pinjam, Perpanjang, Kembalikan
+    function borrowBook(bookId, borrower, days) {
+      const book = state.books.find(b => b.id === bookId);
+      if (!book || book.availableCopies <= 0 || !borrower) return;
+
+      book.availableCopies -= 1;
+      const now = new Date();
+      const due = new Date(now.getTime() + days * 86400000);
+
+      state.loans.unshift({
+        id: 'ln-' + Date.now(),
+        bookId: book.id,
+        bookTitle: book.title,
+        borrower,
+        borrowDate: now.toISOString().slice(0, 10),
+        dueDate: due.toISOString().slice(0, 10),
+        returnedDate: null,
+        renewedCount: 0,
+        fine: 0,
+        status: 'Dipinjam'
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Buku "${book.title}" berhasil dipinjam!`);
+    }
+
+    function renewLoan(loanId) {
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan || loan.status !== 'Dipinjam' || (loan.renewedCount || 0) >= 1) return;
+
+      const currentDue = new Date(loan.dueDate + 'T00:00:00');
+      currentDue.setDate(currentDue.getDate() + 7);
+      loan.dueDate = currentDue.toISOString().slice(0, 10);
+      loan.renewedCount = (loan.renewedCount || 0) + 1;
+
+      saveState();
+      renderAll();
+      showToast('Masa pinjam diperpanjang +7 hari.');
+    }
+
+    function returnBook(loanId) {
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan || loan.status === 'Dikembalikan') return;
+
+      const fineAmount = calcFine(loan);
+      loan.fine = fineAmount;
+      loan.status = 'Dikembalikan';
+      loan.returnedDate = new Date().toISOString().slice(0, 10);
+
+      const book = state.books.find(b => b.id === loan.bookId);
+      if (book && book.availableCopies < book.totalCopies) {
+        book.availableCopies += 1;
+      }
+
+      saveState();
+      renderAll();
+      showToast(fineAmount > 0 ? `Dikembalikan dengan denda ${formatRupiah(fineAmount)}.` : 'Buku berhasil dikembalikan tepat waktu!');
+    }
+
+    function renderLoans() {
+      const activeEl = document.getElementById('activeLoansContainer');
+      const activeLoans = state.loans.filter(l => l.status === 'Dipinjam');
+
+      if (!activeLoans.length) {
+        activeEl.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">Tidak ada pinjaman aktif saat ini.</p>`;
+      } else {
+        activeEl.innerHTML = activeLoans.map(l => {
+          const daysLate = calcOverdueDays(l.dueDate);
+          const fine = daysLate * FINE_PER_DAY;
+          const canRenew = (l.renewedCount || 0) < 1;
+
+          return `
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+              <div>
+                <div class="font-bold text-sm sm:text-base">${escapeHtml(l.bookTitle)}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Peminjam: <strong>${escapeHtml(l.borrower)}</strong> • Pinjam: ${l.borrowDate} • Jatuh Tempo:
+                  <span class="${daysLate > 0 ? 'text-rose-600 font-semibold' : ''}">${l.dueDate}</span>
+                  ${daysLate > 0 ? ` • <span class="text-rose-600 font-semibold">Terlambat ${daysLate} hari (${formatRupiah(fine)})</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${canRenew ? `
+                  <button data-renew-id="${l.id}" class="renew-btn px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium">
+                    Perpanjang +7 Hari
+                  </button>
+                ` : `<span class="text-xs text-slate-400 px-2">Sudah diperpanjang</span>`}
+                <button data-return-id="${l.id}" class="return-btn px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium">
+                  Kembalikan
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        activeEl.querySelectorAll('.renew-btn').forEach(b => b.addEventListener('click', () => renewLoan(b.dataset.renewId)));
+        activeEl.querySelectorAll('.return-btn').forEach(b => b.addEventListener('click', () => returnBook(b.dataset.returnId)));
+      }
+
+      const histBody = document.getElementById('loanHistoryBody');
+      if (!state.loans.length) {
+        histBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada riwayat transaksi.</td></tr>`;
+      } else {
+        histBody.innerHTML = state.loans.map(l => {
+          const fine = calcFine(l);
+          return `
+            <tr>
+              <td class="py-3 pr-4 font-medium">${escapeHtml(l.bookTitle)}</td>
+              <td class="py-3 px-4">${escapeHtml(l.borrower)}</td>
+              <td class="py-3 px-4">${l.borrowDate}</td>
+              <td class="py-3 px-4">${l.dueDate}</td>
+              <td class="py-3 px-4 ${fine > 0 ? 'text-rose-600 font-semibold' : ''}">${formatRupiah(fine)}</td>
+              <td class="py-3 pl-4">
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  l.status === 'Dipinjam'
+                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                }">${l.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favoritesGrid');
+      const favs = state.books.filter(b => state.favorites.includes(b.id));
+      if (!favs.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-slate-500 dark:text-slate-400 py-8">Belum ada buku favorit.</p>`;
+        return;
+      }
+      grid.innerHTML = favs.map(bookCardTemplate).join('');
+      bindCardEvents(grid);
+    }
+
+    function renderAnalytics() {
+      const barsEl = document.getElementById('categoryBars');
+      const cats = CATEGORIES.filter(c => c !== 'Semua');
+      const total = Math.max(1, state.books.length);
+
+      barsEl.innerHTML = cats.map(c => {
+        const count = state.books.filter(b => b.category === c).length;
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-medium mb-1">
+              <span>${c}</span>
+              <span class="text-slate-500 dark:text-slate-400">${count} buku (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const topEl = document.getElementById('topRatedList');
+      const ranked = [...state.books]
+        .map(b => ({ book: b, avg: Number(getAverageRating(b.id) || 0), count: (state.reviews[b.id] || []).length }))
+        .sort((a, b) => b.avg - a.avg || b.count - a.count)
+        .slice(0, 5);
+
+      topEl.innerHTML = ranked.map((item, idx) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="truncate">
+              <div class="font-semibold truncate">${escapeHtml(item.book.title)}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.book.author)}</div>
+            </div>
+          </div>
+          <span class="text-amber-500 font-bold text-xs shrink-0 ml-2">★ ${item.avg > 0 ? item.avg.toFixed(1) : '-'}</span>
+        </div>
+      `).join('');
+    }
+
+    // Form Tambah / Edit Buku
+    function openBookFormModal(bookToEdit = null) {
+      const form = document.getElementById('bookForm');
+      form.reset();
+      document.getElementById('bookFormTitle').textContent = bookToEdit ? 'Edit Koleksi Buku' : 'Tambah Koleksi Buku Baru';
+
+      if (bookToEdit) {
+        form.elements.editId.value = bookToEdit.id;
+        form.elements.title.value = bookToEdit.title;
+        form.elements.author.value = bookToEdit.author;
+        form.elements.category.value = bookToEdit.category;
+        form.elements.year.value = bookToEdit.year || 2025;
+        form.elements.pages.value = bookToEdit.pages || 200;
+        form.elements.totalCopies.value = bookToEdit.totalCopies || 1;
+        form.elements.isbn.value = bookToEdit.isbn || '';
+        form.elements.synopsis.value = bookToEdit.synopsis || '';
+        form.elements.previewText.value = bookToEdit.previewText || '';
+      } else {
+        form.elements.editId.value = '';
+      }
+      openModal('bookFormModal');
+    }
+
+    function renderAdmin() {
+      const body = document.getElementById('adminBooksBody');
+      body.innerHTML = state.books.map(b => `
+        <tr>
+          <td class="py-3 pr-4 font-medium">${escapeHtml(b.title)}</td>
+          <td class="py-3 px-4">${escapeHtml(b.author)}</td>
+          <td class="py-3 px-4">${escapeHtml(b.category)}</td>
+          <td class="py-3 px-4">${b.availableCopies} / ${b.totalCopies}</td>
+          <td class="py-3 pl-4 text-right space-x-1.5 whitespace-nowrap">
+            <button data-edit-id="${b.id}" class="edit-book-btn px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300">Edit</button>
+            <button data-del-id="${b.id}" class="del-book-btn px-2.5 py-1 rounded-md text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950 dark:text-rose-300">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+
+      body.querySelectorAll('.edit-book-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bk = state.books.find(x => x.id === btn.dataset.editId);
+          if (bk) openBookFormModal(bk);
+        });
+      });
+
+      body.querySelectorAll('.del-book-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delId;
+          state.books = state.books.filter(x => x.id !== id);
+          state.favorites = state.favorites.filter(x => x !== id);
+          saveState();
+          renderAll();
+          showToast('Buku dihapus dari koleksi.');
+        });
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('activeMemberSelect').value = state.activeMember;
+      renderStats();
+      renderCatalog();
+      renderLoans();
+      renderFavorites();
+      renderAnalytics();
+      renderAdmin();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    document.getElementById('activeMemberSelect').addEventListener('change', (e) => {
+      state.activeMember = e.target.value;
+      saveState();
+      showToast(`Profil aktif: ${state.activeMember}`);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.filters.search = e.target.value;
+      saveState();
+      renderCatalog();
+    });
+    document.getElementById('availabilityFilter').addEventListener('change', (e) => {
+      state.filters.availability = e.target.value;
+      saveState();
+      renderCatalog();
+    });
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      state.filters.sort = e.target.value;
+      saveState();
+      renderCatalog();
+    });
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      state.filters = { search: '', category: 'Semua', availability: 'all', sort: 'title-asc' };
+      document.getElementById('searchInput').value = '';
+      document.getElementById('availabilityFilter').value = 'all';
+      document.getElementById('sortSelect').value = 'title-asc';
+      saveState();
+      renderCatalog();
+    });
+
+    document.getElementById('closeBookModal').addEventListener('click', () => closeModal('bookModal'));
+    document.getElementById('bookModal').addEventListener('click', (e) => { if (e.target.id === 'bookModal') closeModal('bookModal'); });
+
+    document.getElementById('openAddBookBtn').addEventListener('click', () => openBookFormModal(null));
+    document.getElementById('closeBookFormModal').addEventListener('click', () => closeModal('bookFormModal'));
+    document.getElementById('cancelBookForm').addEventListener('click', () => closeModal('bookFormModal'));
+
+    document.getElementById('bookForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const editId = fd.get('editId').toString().trim();
+      const newTotal = Math.max(1, Number(fd.get('totalCopies') || 1));
+
+      if (editId) {
+        const bk = state.books.find(x => x.id === editId);
+        if (bk) {
+          const borrowedCount = Math.max(0, bk.totalCopies - bk.availableCopies);
+          bk.title = fd.get('title').toString().trim();
+          bk.author = fd.get('author').toString().trim();
+          bk.category = fd.get('category').toString();
+          bk.year = Number(fd.get('year') || 2025);
+          bk.pages = Number(fd.get('pages') || 200);
+          bk.totalCopies = Math.max(newTotal, borrowedCount);
+          bk.availableCopies = Math.max(0, bk.totalCopies - borrowedCount);
+          bk.isbn = fd.get('isbn').toString().trim();
+          bk.synopsis = fd.get('synopsis').toString().trim();
+          bk.previewText = fd.get('previewText').toString().trim();
+          showToast('Data buku berhasil diperbarui!');
+        }
+      } else {
+        const gradients = ['from-blue-600 to-indigo-600', 'from-emerald-600 to-cyan-600', 'from-fuchsia-600 to-rose-500', 'from-amber-600 to-orange-600'];
+        state.books.unshift({
+          id: 'bk-' + Date.now(),
+          title: fd.get('title').toString().trim(),
+          author: fd.get('author').toString().trim(),
+          category: fd.get('category').toString(),
+          year: Number(fd.get('year') || 2025),
+          pages: Number(fd.get('pages') || 200),
+          isbn: fd.get('isbn').toString().trim(),
+          totalCopies: newTotal,
+          availableCopies: newTotal,
+          coverGradient: gradients[state.books.length % gradients.length],
+          synopsis: fd.get('synopsis').toString().trim(),
+          previewText: fd.get('previewText').toString().trim()
+        });
+        showToast('Buku baru berhasil ditambahkan!');
+      }
+
+      saveState();
+      closeModal('bookFormModal');
+      renderAll();
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const headers = ['ID', 'Judul Buku', 'Peminjam', 'Tanggal Pinjam', 'Jatuh Tempo', 'Denda (Rp)', 'Status'];
+      const rows = state.loans.map(l => [
+        l.id,
+        `"${String(l.bookTitle).replace(/"/g, '""')}"`,
+        `"${String(l.borrower).replace(/"/g, '""')}"`,
+        l.borrowDate,
+        l.dueDate,
+        calcFine(l),
+        l.status
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'laporan-peminjaman-pustakaverse.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV berhasil diunduh!');
+    });
+
+    // Export / Import / Reset JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pustakaverse-pro-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil di-export!');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.books)) throw new Error('Invalid');
+          state = { ...createInitialState(), ...parsed };
+          saveState();
+          renderAll();
+          showToast('Data JSON berhasil di-import!');
+        } catch {
+          showToast('Format JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = createInitialState();
+      saveState();
+      renderAll();
+      showToast('Data direset ke kondisi awal.');
+    });
+
+    initTheme();
+    renderAll();
+  </script>
+</body>
+</html>
